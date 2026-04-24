@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: strongpassword123
+      POSTGRES_DB: shop_ai
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      - DB_HOST=db
+      - DB_NAME=shop_ai
+      - DB_USER=postgres
+      - DB_PASS=strongpassword123
+      - FLASK_ENV=production
+    depends_on:
+      - db
+    volumes:
+      - backend_uploads:/app/uploads
+      - backend_outputs:/app/outputs
+      
+  frontend:
+    build: ./frontend
+    ports:
+      # Expose Nginx port 80 out to 5173 matching the original local Vite behavior mapping requests flawlessly 
+      - "5173:80"
+
+volumes:
+  postgres_data:
+  backend_uploads:
+  backend_outputs:
